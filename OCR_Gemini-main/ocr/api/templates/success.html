@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Success</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            display: flex; /* Use flexbox for centering */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            height: 100vh; /* Full viewport height */
+            margin: 0; /* Remove default margin */
+            text-align: center; /* Center text */
+        }
+
+        h1 {
+            font-size: 36px;
+            color: #4CAF50; /* Green color for success */
+        }
+
+        p {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        a {
+            font-size: 18px;
+            text-decoration: none;
+            color: #007BFF; /* Bootstrap link color */
+            padding: 10px 20px;
+            border: 1px solid #007BFF;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        a:hover {
+            background-color: #007BFF;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <h1>Success!</h1>
+        <p>Your PDF has been uploaded and processed successfully.</p>
+        <a href="{% url 'upload_pdf' %}">Return to Upload PDF</a><br>
+        <br><br>
+        <a href="{% url 'api_signin' %}">Return to Login</a>
+    </div>
+</body>
+</html>

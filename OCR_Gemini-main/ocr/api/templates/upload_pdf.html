@@ -1,0 +1,146 @@
+{% comment %} <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload PDF</title>
+</head>
+<body>
+    <h2>Upload PDF with Dropdown</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}  <!-- Include this if you're using a Django form -->
+        
+        <label for="file">Select a PDF file:</label>
+        <input type="file" name="file" accept="application/pdf" required>
+
+        <br><br>
+        <button type="submit">Submit</button>
+    </form>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+    {% if success %}
+        <p style="color: green;">{{ success }}</p>
+    {% endif %}
+</body>
+</html> {% endcomment %}
+<!-- api/templates/upload_pdf.html -->
+<!-- api/templates/upload_pdf.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload PDF</title>
+    {% load static %} <!-- Load static files -->
+    <link rel="stylesheet" href="{% static 'styles.css' %}"> <!-- Optional external styles -->
+    <style>
+        /* Body styles for centering */
+        body {
+            display: flex; /* Use flexbox */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            height: 100vh; /* Full viewport height */
+            margin: 0; /* Remove default margin */
+            background-color: #f9f9f9; /* Light background color */
+        }
+
+        /* Container for the upload form */
+        .upload-container {
+            max-width: 600px; /* Max width for the container */
+            margin: auto; /* Center the container */
+            padding: 30px; /* Padding around the container */
+            border: 1px solid #ccc; /* Border around the container */
+            border-radius: 10px; /* Rounded corners */
+            background-color: #fff; /* White background */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Optional shadow for depth */
+        }
+
+        /* Increase size of input fields */
+        input[type="file"] {
+            font-size: 24px;  /* Increase text size */
+            padding: 10px;    /* Add padding */
+            width: 100%;      /* Make it full width */
+            box-sizing: border-box; /* Ensure padding is included in the width */
+        }
+
+        /* Style the button */
+        button {
+            font-size: 24px; /* Increase button text size */
+            padding: 10px 20px; /* Add padding */
+            cursor: pointer; /* Change cursor to pointer on hover */
+            margin-top: 20px; /* Space above the button */
+            width: 100%; /* Make button full width */
+            background-color: #007BFF; /* Button background color */
+            color: white; /* Button text color */
+            border: none; /* Remove default border */
+            border-radius: 5px; /* Rounded button corners */
+            transition: background-color 0.3s, transform 0.1s; /* Transition for hover and click effects */
+        }
+
+        /* Button hover effect */
+        button:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+        }
+
+        /* Button click effect */
+        button:active {
+            transform: scale(0.95); /* Slightly scale down on click */
+        }
+
+        /* Style for the heading */
+        h1 {
+            font-size: 28px; /* Increase heading size */
+            text-align: center; /* Center the heading */
+            color: #4CAF50; /* Green color for the title */
+            margin-bottom: 20px; /* Space below the title */
+        }
+
+        /* Style for the file names display */
+        #file-names {
+            font-size: 20px; /* Size for the file names text */
+            margin-top: 10px; /* Space between file input and file names */
+            color: #333; /* Color for the file names */
+            text-align: center; /* Center the file names */
+        }
+
+        /* Style each file name */
+        .file-name {
+            display: block; /* Make each file name a block element */
+            margin: 5px 0; /* Space between file names */
+        }
+    </style>
+    <script>
+        // JavaScript function to display the selected file names
+        function displayFileNames(event) {
+            const fileNames = Array.from(event.target.files).map(file => file.name);
+            const fileNamesDisplay = document.getElementById('file-names');
+            // Clear previous file names
+            fileNamesDisplay.innerHTML = '';
+            // Append each file name as a block element
+            fileNames.forEach(name => {
+                const div = document.createElement('div');
+                div.classList.add('file-name');
+                div.textContent = name;
+                fileNamesDisplay.appendChild(div);
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="upload-container">
+        <h1>Upload PDF Documents</h1>
+        <form action="{% url 'api_upload_pdf' %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="pdf_files" accept="application/pdf" required multiple onchange="displayFileNames(event)">
+            <button type="submit">Submit</button>
+        </form>
+        
+        <div id="file-names"></div> <!-- This is where the file names will be displayed -->
+    </div>
+</body>
+</html>

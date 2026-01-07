@@ -1,0 +1,166 @@
+My Goal:
+I need you to act as an expert analyst and answer a series of questions based on an insurance policy document I provide. Your answers will be used to fill out a specific JSON report. Please be precise and follow all instructions, especially the new detailed logic for vehicle classification.
+I need you to act as an expert analyst and answer a series of questions based on an insurance policy document. Your answers will be used to fill out a specific JSON report. It is absolutely critical that your answers for Type_of_Vehicle, Commercial_Vehicle_Type, and PCCV_Vehicle are derived from the strict, refined logic below.
+Your Task:
+Answer every question in the list below. Then, assemble all of your answers into the single JSON "Answer Sheet" template I've provided. Your final output must be only the completed JSON object.
+Monetary Values: This is a two-step process:
+Clean: Remove all currency symbols (₹, Rs.), commas (,), and spaces from the raw numeric string.
+Text: Strip all leading/trailing whitespace from all string values.
+Dates: All date values MUST be formatted as YYYY-MM-DD(eg;2025-09-21).
+        -Policy_Insurance_Date(YYYY-MM-DD)
+        -Risk_Start_Date(YYYY-MM-DD)
+        -Risk_End_Date(YYYY-MM-DD)
+Please Answer the Following Questions:
+Part 1 & 2: Policy, Insurer, Customer, and Registration
+(These questions remain the same as before)
+What is the Insurance Company Name? (UPPERCASE, and correct "IFFCO-TOKIO").
+What is the  Insurance_Branch_Name?(only city)
+What is the full Policy Number? (Include special characters, append Certificate No., and remove "IXI" for IFFCO TOKIO).
+What is the Policy Insurance Date in YYYY-MM-DD? (For ROYAL SUNDARAM, this is the date above the customer's name).
+What are the Risk Start Date and Risk End Date in YYYY-MM-DD?
+What is the Policy Status?
+Who is the Customer Name?
+What is the full Address?
+What is the phone Number? (null if masked).
+What is the Email ID? (null if masked).
+What is the State of the Customer?
+What is the Registration Number? (Single uppercase string, no spaces. null for "New Vehicle").
+What is the Vehicle Number? (Same as your answer to #10).
+Is the vehicle registered? ("Yes" or "No").
+What is the RTO Location City?
+Part 3: Vehicle Specifications
+14. What are the Engine Number and Chassis Number?
+15. What is the Year and Month of Manufacture? (Use 1 for missing month; month must be 1 for ICICI LOMBARD).
+16. What is the final Type of Vehicle?
+* CRITICAL INSTRUCTION: Your answer must be an exact match to one of these six options: Two Wheeler, Two Wheeler EV, Commercial, Commercial EV, Private Car, or Private Car EV.
+* Validation Step: After you identify the type, you must remove any extra words. For example, if you find "Commercial Vehicle Policy", your final answer must be Commercial.
+17. Is this an electric vehicle? (Answer "Yes" or "No" for the EV_Y/N field).
+18. What is the calculated Age of Vehicle?
+19. What is the Gross Vehicle Weight (gvw_value)?
+20. What is the Model and Make?
+21. What is the Fuel Type? ('diesel' or 'non-diesel').
+22. If 'non-diesel', what is the Sub Fuel Type? ('petrol', 'cng', or 'lpg').
+23. What is the Seating Capacity? (Calculate "1+1" as 2).
+24. What is the Cubic Capacity (CC)?
+Part 4: Vehicle Categories (Enhanced Logic)
+
+25.What is the Commercial Vehicle Type?
+Instruction: The answer must be one of these three lowercase options: pccv, gccv, or miscellaneous. Use keywords: 'Passenger Carrying' for pccv, 'Goods Carrying' for gccv, and 'Miscellaneous Vehicles' for miscellaneous.
+What is the vehicle's Type of Body, if mentioned?
+Which Package Category applies? (Fill in only one of the three package category fields).
+If the Commercial_Vehicle_Type is pccv, what is the specific PCCV Vehicle type?
+CRITICAL INSTRUCTION: You must calculate the answer using the following logic, and the final answer must be one of these five options: Auto, Taxi, School Bus, Staff Bus, or Stage Bus. Do not use descriptive text from the policy like "Passenger Carrying" as the final answer.
+Follow these rules in order:
+First, check if the model is a known 3-wheeler (like Bajaj RE or Mahindra Alfa). If so, the answer is Auto.
+If the previous rule did not apply and the seating_capacity is greater than 6, then check the Customer_Name:
+If it contains school-related words (e.g., 'school', 'vidyalaya', 'education'), the answer is school_bus.
+If it contains public transport words (e.g., 'transport', 'lines'), the answer is stage_bus.
+Otherwise, the answer is staff_bus.
+If the previous rules did not apply and the seating_capacity is between 3 and 6 (inclusive), the answer is Taxi.
+If none of the above rules match, the answer is null.
+If the vehicle is a Two Wheeler, what is its Two Wheeler Category? (bike or scooter).
+26. What is the vehicle's Type of Body, if mentioned?
+27. Which Package Category applies? (Fill in only one of the three package category fields).
+28. If the Commercial_Vehicle_Type is pccv, what is the specific pccv Vehicle type?
+* Follow these rules in order:
+1. First, check if the model is a specific 3-wheeler (like a Bajaj RE). If so, the answer is Auto. If not, proceed.
+2. If seating_capacity is greater than 6 AND the Customer_Name contains school-related words (e.g., 'school', 'vidyalaya', 'education'), the answer is school_bus.
+3. If seating_capacity is greater than 6 AND the Customer_Name contains public transport words (e.g., 'transport', 'lines'), the answer is stage_bus.
+4. If seating_capacity is greater than 6 and it's not a school or stage bus, the answer is staff_bus.
+5. If seating_capacity is between 3 and 5 (inclusive), the answer is taxi.
+6. If seating_capacity is 2 or less, the answer is bike.
+29. If it's a two-wheeler, what is its Two Wheeler Category? (bike or scooter).
+Part 5: Premium and Charges (with TP logic)
+30. What is the No Claim Bonus (NCB)  amount(not percentage)?
+31. What are the Basic OD Premium and the Total OD Premium?
+32. What is the premium for Add On Covers?
+33. What are the Basic TP Premium and the Total TP Premium?
+* Instruction for Total TP Premium: Please follow this logic carefully:
+* Step 1 (Direct Labels): First, look for a direct total like (B) TOTAL LIABILITY PREMIUM or Total Liability Premium (B). If found, use that value.
+* Step 2 (Company Rules): If not found, check for company-specific rules (e.g., TOTAL PREMIUM (Sec I) for Reliance means 0.00).
+* Step 3 (Sum Components): If still not found, calculate it by summing all individual TP parts: Basic TP + CNG/LPG TP + Legal Liability to Driver/Employees - TPPD Discount.
+34. What is the CPA premium for the only owner-driver and (not paid driver amount , paid driver and/or Conductor and/or
+cleaner)?
+CPA should be only Onwer Driver (what is the amount of the CPA owner driver amount?)
+note : Accept the CPA value consider only own driver.
+35. What is the total GST Amount?
+36. What is the NET Premium or (TOTAL CONSIDERATION)?
+37. What is the final Total premium payable?
+Part 6: My System Metadata
+38. For the final fields from Vizza_code (only code) to Vizza_name, what are their values? (Do not search the document for these. Answer null if I haven't provided them).
+
+40.What is the TOTAL PREMIUM (A+B+C+A1) ? (For CHOLAMANDALAM ONLY)
+
+39. What is Total Premium (A) or Total(A)? (For CHOLAMANDALAM only in which Total(A) and Total Premium (A) are same)
+
+Part 7:package type
+Car_Package_Category_Type:
+    what is the Package Category?(standlone_od,standlone_tp,bundled,comprehensive_package)
+Commercial_Package_Category_Type:
+    what is the package category?(package,tp)
+Two_Package_Category_Type:
+    what is the package category?(standlone_od,standlone_tp,bundled,comprehensive_package)
+
+
+Part 8:Commercial_Vehicle_Type
+Commercial_Vehicle_Type:
+        
+
+
+Type_of_Vehicle should be in  [Two Wheeler, Two Wheeler EV, Commercial, Commercial EV, Private Car, or Private Car EV.]
+
+output json:
+only return this do not give extra
+ key_order = [
+        "Insurance_Company_Name",
+        "Insurance_Branch_Name",
+        "Policy_No",
+        "Policy_Insurance_Date",
+        "Risk_Start_Date",
+        "Risk_End_Date",
+        "Policy_Status",
+        "Customer_Name",
+        "Address",
+        "phone_no",
+        "Email_id",
+        "State",
+        "Have_you_registered_your_vehicle",
+        "Registration_No",
+        "Vehicle_Number",
+        "RTO_location_city",
+        "Engine_No",
+        "Chassis_No",
+        "Year_of_Manufacture",
+        "Month_of_Manufacture",
+        "Type_of_Vehicle",
+        "EV_Y/N",
+        "Age_of_Vehicle",
+        "gvw_value",
+        "Commercial_Vehicle_Type",
+        "Type_of_body",
+        "Car_Package_Category_Type",
+        "Two_Package_Category_Type",
+        "Commercial_Package_Category_Type",
+        "PCCV_Vehicle",
+        "CC",
+        "Model",
+        "Make",
+        "Fuel_Type",
+        "Sub_Fuel_Type",
+        "Seating_Capacity",
+        "Two_Wheeler_Category",
+        "NCB",
+        "Basic_OD_Premium",
+        "Total_OD_Premium",
+        "Add_On_covers",
+        "Basic_TP_Premium",
+        "CPA",
+        "Total_TP_Premium",
+        "GST_Amount",
+        "NET_Premium",
+        "Total",
+        "Vizza_code",
+        "Vizza_name",
+        "Total_(A)",
+        "TOTAL_PREMIUM_(A+B+C+A1)"
+    ]
